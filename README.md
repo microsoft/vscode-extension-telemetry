@@ -206,6 +206,14 @@ try {
 
 ⚠️ **Warning:** These methods bypass the user's telemetry opt-in preference. Only use them when you have explicit consent or in non-user-facing scenarios (e.g., automated testing, CI/CD pipelines).
 
+# What is collected by default?
+
+Creating a reporter does not send an activation event or start a timed extension session. Your extension chooses when to send usage events and which measurements to include. The reporter does not automatically count commands, measure how long a command or view is open, or group users into cohorts.
+
+The reporter uses VS Code's [telemetry logger](https://code.visualstudio.com/api/references/vscode-api#TelemetryLogger). By default, that logger forwards unhandled errors that VS Code attributes to your extension, when error telemetry is enabled. This is not crash reporting and does not automatically report errors your code catches and handles. Set `ignoreUnhandledErrors: true` in the reporter's `initializationOptions` to opt out of automatic unhandled-error reporting.
+
+VS Code adds built-in properties such as the extension version and VS Code's session ID to events sent through its logger. A session ID is event metadata, not an extension activation or deactivation event. See [Common Properties](#common-properties) for examples of the metadata included with events. The normal sending methods respect the user's VS Code telemetry settings.
+
 # Common Properties
 - **Extension Name** `common.extname` - The extension name
 - **Extension Version** `common.extversion` - The extension version
