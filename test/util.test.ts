@@ -26,6 +26,22 @@ describe("Util test suite", () => {
 		assert.deepStrictEqual(replacement, { valueB: "b", "123": "123" });
 	});
 
+	it("Replaces the entire value of a matching key, not text in other values", () => {
+		const properties = { stackProp: "trace data", message: "stackProp", stackPropCount: "1" };
+
+		TelemetryUtil.applyReplacements(properties, [{ lookup: /^stackProp$/, replacementString: "[REDACTED]" }]);
+
+		assert.deepStrictEqual(properties, { stackProp: "[REDACTED]", message: "stackProp", stackPropCount: "1" });
+	});
+
+	it("Removes only the matching property when no replacement is specified", () => {
+		const properties = { sensitiveData: "example", message: "sensitiveData" };
+
+		TelemetryUtil.applyReplacements(properties, [{ lookup: /^sensitiveData$/ }]);
+
+		assert.deepStrictEqual(properties, { message: "sensitiveData" });
+	});
+
 	it("Telemetry util implements singleton", () => {
 		const telemetryUtil1 = TelemetryUtil.getInstance();
 		const telemetryUtil2 = TelemetryUtil.getInstance();
