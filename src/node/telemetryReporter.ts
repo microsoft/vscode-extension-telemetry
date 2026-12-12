@@ -53,6 +53,11 @@ function getDefaultXHROverride(): IXHROverride {
 						oncomplete(0, {});
 					});
 				});
+				// DNS, TCP or TLS certificate validation failures never produce a response, and an unhandled
+				// 'error' event would crash the extension host. Send status of 0 so the events can be retried.
+				req.on("error", function () {
+					oncomplete(0, {});
+				});
 				req.write(payload.data, (err) => {
 					if (err) {
 						oncomplete(0, {});
