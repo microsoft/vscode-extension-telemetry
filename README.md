@@ -46,7 +46,9 @@ reporter.sendTelemetryEvent('sampleEvent', { 'stringProp': 'some string' }, { 'n
 
 Use this method for sending error telemetry as traditional events to App Insights. 
 
-**Note:** To filter out sensitive properties (e.g., stack traces), use `replacementOptions` in the constructor rather than passing properties to drop as a parameter.
+Use the constructor's `replacementOptions` to redact custom properties from events and errors. Each `lookup` regular expression matches the **property name**, not its value. A matching property's entire value is replaced with `replacementString`. If you omit `replacementString`, the property is removed. Use anchors such as `/^stackProp$/` to match one exact property name.
+
+The rules apply to custom event properties, including configured `commonProperties`. They do not scan measurements, tag overrides, or exception fields such as the error message and stack.
 
 ```javascript
 // Configure property filtering in the constructor
@@ -56,8 +58,8 @@ const reporter = new TelemetryReporter(
    connectionString,
    [
       // Remove or redact sensitive properties
-      { lookup: /stackProp/, replacementString: '[REDACTED]' },
-      { lookup: /sensitiveData/ }  // Remove entirely if no replacementString
+      { lookup: /^stackProp$/, replacementString: '[REDACTED]' },
+      { lookup: /^sensitiveData$/ }  // Remove entirely if no replacementString
    ]
 );
 
